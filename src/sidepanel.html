@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Flow Automation</title>
+    <link rel="stylesheet" href="./sidepanel.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Chrome Extension MVP</p>
+          <h1>Flow Automation</h1>
+        </div>
+        <div class="page-pill" id="flow-page-state">Flow 페이지 대기</div>
+      </header>
+
+      <nav class="tabbar">
+        <button class="tab-button is-active" data-tab="control" type="button">컨트롤</button>
+        <button class="tab-button" data-tab="settings" type="button">설정</button>
+      </nav>
+
+      <main class="content">
+        <section class="tab-panel is-active" data-panel="control">
+          <section class="panel-card">
+            <div class="section-head">
+              <h2>작업 모드</h2>
+              <p>현재 탭의 Flow 프로젝트에서 바로 실행합니다.</p>
+            </div>
+            <div class="mode-grid">
+              <button class="mode-button is-selected" data-mode="text_to_image" type="button">텍스트에서 이미지</button>
+              <button class="mode-button" data-mode="text_to_video" type="button">텍스트에서 비디오</button>
+              <button class="mode-button" data-mode="download" type="button">다운로드</button>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="section-head">
+              <h2>지연 설정</h2>
+              <p>다음 프롬프트로 넘어가기 전 랜덤 대기 시간입니다.</p>
+            </div>
+            <div class="field-grid two-col">
+              <label class="field">
+                <span>최소 대기(초)</span>
+                <input id="delayMin" type="number" min="1" max="999" step="1" value="60">
+              </label>
+              <label class="field">
+                <span>최대 대기(초)</span>
+                <input id="delayMax" type="number" min="1" max="999" step="1" value="90">
+              </label>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="section-head">
+              <h2>프롬프트</h2>
+              <p>줄바꿈 기준으로 나누되, 기존 <code>|||</code> 붙여넣기도 같이 지원합니다.</p>
+            </div>
+            <label class="field">
+              <span>프롬프트 입력</span>
+              <textarea id="promptInput" rows="8" placeholder="첫 번째 프롬프트&#10;두 번째 프롬프트&#10;세 번째 프롬프트"></textarea>
+            </label>
+            <div class="field-grid two-col">
+              <label class="field">
+                <span>프롬프트당 출력 수</span>
+                <select id="outputsPerPrompt" disabled>
+                  <option>x1</option>
+                  <option>x2</option>
+                  <option>x3</option>
+                  <option>x4</option>
+                </select>
+                <small>UI만 먼저 둡니다. 실제 구현은 다음 단계입니다.</small>
+              </label>
+              <label class="field">
+                <span>폴더에 저장</span>
+                <input id="downloadFolder" type="text" value="FlowAutomation">
+                <small>기본 Downloads 아래 하위 폴더명입니다.</small>
+              </label>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="section-head inline-head">
+              <div>
+                <h2>프롬프트 대기열</h2>
+                <p id="queueSummary">0개 준비됨</p>
+              </div>
+              <div class="queue-status" id="queueStatus">대기 중</div>
+            </div>
+            <div class="queue-list" id="queueList"></div>
+          </section>
+
+          <footer class="action-row">
+            <button class="secondary" id="clearQueueButton" type="button">지우기</button>
+            <button class="secondary" id="stopButton" type="button">중지</button>
+            <button class="primary" id="runButton" type="button">실행</button>
+          </footer>
+        </section>
+
+        <section class="tab-panel" data-panel="settings">
+          <section class="panel-card">
+            <div class="section-head">
+              <h2>기본 설정</h2>
+              <p>오늘은 필요한 항목만 먼저 넣습니다.</p>
+            </div>
+            <div class="field-grid two-col">
+              <label class="field">
+                <span>기본 모드</span>
+                <select id="defaultMode">
+                  <option value="text_to_image">텍스트에서 이미지</option>
+                  <option value="text_to_video">텍스트에서 비디오</option>
+                  <option value="download">다운로드</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>기본 화면 비율</span>
+                <select id="defaultAspectRatio" disabled>
+                  <option>16:9</option>
+                  <option>9:16</option>
+                  <option>1:1</option>
+                </select>
+                <small>UI만 먼저 둡니다.</small>
+              </label>
+              <label class="field">
+                <span>실패 시 최대 재시도 횟수</span>
+                <input id="retryCount" type="number" min="0" max="20" value="1" disabled>
+                <small>다음 구현 목표입니다.</small>
+              </label>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="section-head">
+              <h2>다운로드 설정</h2>
+              <p>이미지/비디오 품질과 대기시간을 저장합니다.</p>
+            </div>
+            <div class="field-grid two-col">
+              <label class="field">
+                <span>자동 다운로드 품질(비디오)</span>
+                <select id="videoQuality">
+                  <option>720P</option>
+                  <option selected>1080P</option>
+                  <option>4K</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>자동 다운로드 품질(이미지)</span>
+                <select id="imageQuality">
+                  <option selected>1K</option>
+                  <option>2K</option>
+                  <option>4K</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>다운로드 대기시간(초)</span>
+                <input id="downloadWaitSeconds" type="number" min="1" max="999" value="20">
+              </label>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="section-head">
+              <h2>새로고침 설정</h2>
+              <p>몇 개마다 새로고침할지와 새로고침 후 대기시간입니다.</p>
+            </div>
+            <div class="field-grid three-col">
+              <label class="field">
+                <span>몇 개마다</span>
+                <input id="refreshEveryCount" type="number" min="1" max="999" value="2">
+              </label>
+              <label class="field">
+                <span>최소 대기(초)</span>
+                <input id="refreshWaitMin" type="number" min="1" max="999" value="3">
+              </label>
+              <label class="field">
+                <span>최대 대기(초)</span>
+                <input id="refreshWaitMax" type="number" min="1" max="999" value="5">
+              </label>
+            </div>
+          </section>
+
+          <footer class="action-row">
+            <button class="secondary" id="resetSettingsButton" type="button">기본값으로 재설정</button>
+            <button class="primary" id="saveSettingsButton" type="button">설정 저장</button>
+          </footer>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="./sidepanel.js"></script>
+  </body>
+</html>
