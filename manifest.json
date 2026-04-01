@@ -32,6 +32,7 @@
       ],
       "js": [
         "src/selectors.js",
+        "src/humanize.js",
         "src/content-script.js"
       ],
       "run_at": "document_idle"

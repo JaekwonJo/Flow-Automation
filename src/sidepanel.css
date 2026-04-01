@@ -222,6 +222,10 @@ textarea {
   border-color: rgba(39, 215, 150, 0.48);
 }
 
+.queue-item.is-failed {
+  border-color: rgba(255, 111, 112, 0.5);
+}
+
 .queue-row {
   display: flex;
   align-items: center;
@@ -250,6 +254,11 @@ textarea {
 .queue-badge.done {
   color: #aaf2d7;
   border-color: rgba(39, 215, 150, 0.45);
+}
+
+.queue-badge.failed {
+  color: #ffb7b8;
+  border-color: rgba(255, 111, 112, 0.5);
 }
 
 .action-row {
